@@ -1,0 +1,6 @@
+services:
+  server:
+    entrypoint: ["/bin/bash", "/apteris/pre-start.sh"]
+    volumes:
+      - ./apteris:/apteris:ro
+      - ./apteris/stages.lua:/canary/data/stages.lua:ro
