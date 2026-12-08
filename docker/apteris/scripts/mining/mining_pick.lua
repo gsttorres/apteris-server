@@ -247,21 +247,28 @@ end
 -- Envolve a função global onUsePick (usada pela pick e pela toolgear):
 -- se o alvo é um veio do Apteris, minera; senão, comportamento normal.
 local function apterisOnUsePick(player, item, fromPosition, target, toPosition, isHotkey)
-	if M.isVein(target) then
-		return M.startMining(player, target)
+	-- O cliente pode mandar como alvo outro item do mesmo quadrado (grama,
+	-- planta etc.), então procuramos o veio no quadrado inteiro.
+	local vein = M.isVein(target) and target or (toPosition and M.getVeinAt(toPosition))
+	if vein then
+		return M.startMining(player, vein)
 	end
-	if M.isDepletedVein(target) then
+	local depleted = M.isDepletedVein(target) and target or (toPosition and M.getDepletedVeinAt(toPosition))
+	if depleted then
 		player:sendCancelMessage("Esse veio esta esgotado. Ele volta em alguns minutos.")
 		return true
 	end
 	return M.originalOnUsePick(player, item, fromPosition, target, toPosition, isHotkey)
 end
 
-if onUsePick and onUsePick ~= M.pickWrapper then
+-- Guarda a função original só uma vez; num /reload troca só o envoltório.
+if not M.originalOnUsePick and onUsePick and onUsePick ~= M.pickWrapper then
 	M.originalOnUsePick = onUsePick
+end
+if M.originalOnUsePick then
 	M.pickWrapper = apterisOnUsePick
 	onUsePick = apterisOnUsePick
 	logger.info("[Apteris] Mineracao: picareta ligada aos veios")
-elseif not onUsePick then
+else
 	logger.error("[Apteris] Mineracao: onUsePick nao existe, picareta NAO ligada")
 end

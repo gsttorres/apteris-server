@@ -27,6 +27,18 @@ function M.getVeinAt(pos)
 	return nil
 end
 
+function M.getDepletedVeinAt(pos)
+	local tile = Tile(pos)
+	if not tile then
+		return nil
+	end
+	local item = tile:getItemById(cfg().depletedId)
+	if M.isDepletedVein(item) then
+		return item
+	end
+	return nil
+end
+
 function M.createVein(pos)
 	local item = Game.createItem(cfg().veinId, 1, pos)
 	if not item then
