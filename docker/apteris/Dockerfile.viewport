@@ -1,4 +1,3 @@
-# syntax=docker/dockerfile:1.7
 # Apteris: compila o canary sem o cache de binarios do GitHub (vcpkg a partir do codigo)
 # e troca so o executavel da imagem que ja roda (mesmos data/, config e start.sh).
 # Uso (a partir da raiz do fonte):
@@ -19,7 +18,7 @@ COPY vcpkg.json vcpkg-configuration.json /opt/vcpkg_manifest/
 COPY vcpkg-registry /opt/vcpkg_manifest/vcpkg-registry
 COPY cmake/triplets /opt/vcpkg_manifest/cmake/triplets
 ENV VCPKG_MAX_CONCURRENCY=3
-RUN --mount=type=cache,target=/opt/vcpkg/downloads --mount=type=cache,target=/opt/vcpkg/buildtrees \
+RUN \
 	/opt/vcpkg/vcpkg install --x-manifest-root=/opt/vcpkg_manifest --x-install-root=/opt/vcpkg_installed \
 	--triplet=x64-linux --host-triplet=x64-linux --clean-after-build
 COPY . /srv/
