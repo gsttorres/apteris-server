@@ -4,3 +4,4 @@ services:
     volumes:
       - ./apteris:/apteris:ro
       - ./apteris/stages.lua:/canary/data/stages.lua:ro
+      - ./apteris/scripts:/canary/data-otservbr-global/scripts/apteris:ro
