@@ -35,7 +35,12 @@ registerMonsterType.variant = function(mtype, mask)
 end
 registerMonsterType.experience = function(mtype, mask)
 	if mask.experience then
-		mtype:experience(mask.experience)
+		-- Apteris: global multiplier, see docker/apteris/lib/apteris_config.lua
+		local experience = mask.experience
+		if experience > 0 then
+			experience = math.max(1, math.floor(experience * (APTERIS_MONSTER_EXP_MULT or 1)))
+		end
+		mtype:experience(experience)
 	end
 end
 registerMonsterType.raceId = function(mtype, mask)

@@ -5,3 +5,5 @@ services:
       - ./apteris:/apteris:ro
       - ./apteris/stages.lua:/canary/data/stages.lua:ro
       - ./apteris/scripts:/canary/data-otservbr-global/scripts/apteris:ro
+      - ./apteris/lib/apteris_config.lua:/canary/data/scripts/lib/apteris_config.lua:ro
+      - ../data/scripts/lib/register_monster_type.lua:/canary/data/scripts/lib/register_monster_type.lua:ro
