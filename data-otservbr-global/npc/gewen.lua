@@ -21,9 +21,9 @@ npcConfig.outfit = {
 
 npcConfig.flags = {
 	floorchange = false,
-	profession = "banker",
+	profession = "sailor",
 }
-npcConfig.speechBubble = SPEECHBUBBLE_BANKER
+npcConfig.speechBubble = SPEECHBUBBLE_SAILOR
 
 npcConfig.voices = {
 	interval = 15000,
@@ -51,6 +51,10 @@ npcType.onMove = function(npc, creature, fromPosition, toPosition)
 end
 
 npcType.onSay = function(npc, creature, type, message)
+	-- The "Sail" button of the NPC dialog sends "sail".
+	if message:lower() == "sail" then
+		message = "fly"
+	end
 	npcHandler:onSay(npc, creature, type, message)
 end
 
@@ -103,10 +107,10 @@ local function addTravelKeyword(keyword, text, cost, destination, condition, act
 	travelKeyword:addChildKeyword({ "no" }, StdModule.say, { npcHandler = npcHandler, text = "You shouldn't miss the experience.", reset = true })
 end
 
-addTravelKeyword("farmine", "Do you seek a ride to Farmine for |TRAVELCOST|?", 60, Position(32983, 31539, 1), function(player)
+addTravelKeyword("farmine", "Farmine", 60, Position(32983, 31539, 1), function(player)
 	return player:getStorageValue(TheNewFrontier.Mission10[1]) ~= 2
 end)
-addTravelKeyword("zao", "Do you seek a ride to Farmine for |TRAVELCOST|?", 60, Position(32983, 31539, 1), function(player)
+addTravelKeyword("zao", "Farmine", 60, Position(32983, 31539, 1), function(player)
 	return player:getStorageValue(TheNewFrontier.Mission10[1]) ~= 2
 end)
 addTravelKeyword("darashia", "Darashia on Darama", 40, Position(33270, 32441, 6))

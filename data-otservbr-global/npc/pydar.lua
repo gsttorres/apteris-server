@@ -87,9 +87,7 @@ keywordHandler:addKeyword({ "spiritual" }, StdModule.say, { npcHandler = npcHand
 keywordHandler:addKeyword({ "suns" }, StdModule.say, { npcHandler = npcHandler, text = "Ask for the Fire of the Suns in the Suntower near Ab'Dendriel." })
 keywordHandler:addKeyword({ "embrace" }, StdModule.say, { npcHandler = npcHandler, text = "The druids north of Carlin can provide you with the Embrace of Tibia." })
 keywordHandler:addKeyword({ "solitude" }, StdModule.say, { npcHandler = npcHandler, text = "Talk to the hermit Eremo on the isle of Cormaya about this blessing." })
-keywordHandler:addKeyword({ "heal" }, StdModule.say, { npcHandler = npcHandler, text = text }, function(player)
-	return player:getCondition(CONDITION_FIRE) ~= nil
-end)
+registerHealKeyword(keywordHandler, npcHandler, "You are burning. Let me quench those flames.", CONDITION_FIRE, CONST_ME_MAGIC_GREEN, nil)
 keywordHandler:addKeyword({ "heal" }, StdModule.say, { npcHandler = npcHandler, text = "You aren't looking that bad. Sorry, I can't help you. But if you are looking for additional protection you should go on the {pilgrimage} of ashes." })
 keywordHandler:addKeyword({ "pilgrimage" }, StdModule.say, { npcHandler = npcHandler, text = "I'm the head pyromancer of Kazordoon. I guess you are here for healing or looking for a blessing." })
 keywordHandler:addKeyword({ "blessing" }, StdModule.say, { npcHandler = npcHandler, text = "There are five different blessings available in five sacred places. These blessings are: the {spiritual} shielding, the spark of the {phoenix}, the {embrace} of Tibia, the fire of the {suns} and the wisdom of {solitude}." })

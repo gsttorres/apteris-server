@@ -51,6 +51,10 @@ npcType.onMove = function(npc, creature, fromPosition, toPosition)
 end
 
 npcType.onSay = function(npc, creature, type, message)
+	-- The "Sail" button of the NPC dialog sends "sail".
+	if message:lower() == "sail" then
+		message = "fly"
+	end
 	npcHandler:onSay(npc, creature, type, message)
 end
 

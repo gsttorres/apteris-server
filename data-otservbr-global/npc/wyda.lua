@@ -20,9 +20,9 @@ npcConfig.outfit = {
 
 npcConfig.flags = {
 	floorchange = false,
-	profession = "trader",
+	profession = "normal",
 }
-npcConfig.speechBubble = SPEECHBUBBLE_TRADE
+npcConfig.speechBubble = SPEECHBUBBLE_NORMAL
 
 local keywordHandler = KeywordHandler:new()
 local npcHandler = NpcHandler:new(keywordHandler)
@@ -75,7 +75,7 @@ local function creatureSayCallback(npc, creature, type, message)
 		}, npc, creature)
 		npcHandler:setTopic(playerId, 0)
 	elseif MsgContains(message, "bloodherb") or MsgContains(message, "blood herb") then
-		if player:getStorageValue(Storage.BloodHerbQuest) == 1 then
+		if player:questKV("bloodherb"):get("completed") and not player:questKV("bloodherb"):get("wyda") then
 			npcHandler:say("Arrr... here we go again.... do you have a #$*§# blood herb for me?", npc, creature)
 			npcHandler:setTopic(playerId, 2)
 		else
@@ -105,7 +105,7 @@ local function creatureSayCallback(npc, creature, type, message)
 			npcHandler:resetNpc(npc, creature)
 		elseif npcHandler:getTopic(playerId) == 2 then
 			if player:removeItem(3734, 1) then
-				player:setStorageValue(Storage.BloodHerbQuest, 2)
+				player:questKV("bloodherb"):set("wyda", true)
 				player:getPosition():sendMagicEffect(CONST_ME_MAGIC_GREEN)
 				local TornTeddyRand = math.random(1, 100)
 				if TornTeddyRand <= 70 then

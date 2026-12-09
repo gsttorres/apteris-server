@@ -89,6 +89,7 @@ addTravelKeyword("ab'dendriel", Position(32734, 31668, 6))
 addTravelKeyword("edron", Position(33175, 31764, 6))
 addTravelKeyword("venore", Position(32954, 32022, 6))
 addTravelKeyword("darashia", Position(33289, 32480, 6))
+keywordHandler:addKeyword({ "sail" }, StdModule.say, { npcHandler = npcHandler, text = "Do you want to sail to {Ab'Dendriel}, {Darashia}, {Edron} or {Venore}?" })
 
 -- Basic
 keywordHandler:addKeyword({ "name" }, StdModule.say, {
