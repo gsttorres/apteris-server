@@ -62,9 +62,9 @@ end
 function M.describe(player)
 	local level = M.getLevel(player)
 	if level >= cfg().maxLevel then
-		return string.format("Mineracao: nivel %d (maximo).", level)
+		return string.format("Mining: level %d (max).", level)
 	end
-	return string.format("Mineracao: nivel %d, exp %d/%d.", level, M.getExp(player), M.expToNext(level))
+	return string.format("Mining: level %d, exp %d/%d.", level, M.getExp(player), M.expToNext(level))
 end
 
 -- ---------------------------------------------------------------- opcode
@@ -191,7 +191,7 @@ function M.wearPick(player)
 	local wear = (pick:getCustomAttribute("apteris_wear") or 0) + cfg().wearPerMiss
 	if wear >= cfg().wearBreakAt then
 		pick:remove(1)
-		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Sua picareta quebrou de tanto bater errado.")
+		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Your pick broke from too many bad strikes.")
 		return true
 	end
 	pick:setCustomAttribute("apteris_wear", wear)

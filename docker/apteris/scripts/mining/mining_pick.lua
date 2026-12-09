@@ -58,9 +58,9 @@ local function reward(player, vein, allPerfect)
 	player:addItem(cfg().oreId, 1)
 	local oldLevel = M.getLevel(player)
 	local level = M.addExp(player, exp)
-	local msg = string.format("Voce extraiu um minerio! +%d exp de mineracao%s.", exp, allPerfect and " (bonus perfeito)" or "")
+	local msg = string.format("You extracted some ore! +%d mining exp%s.", exp, allPerfect and " (perfect bonus)" or "")
 	if level > oldLevel then
-		msg = msg .. string.format(" Voce subiu para o nivel %d de mineracao!", level)
+		msg = msg .. string.format(" You advanced to mining level %d!", level)
 		player:getPosition():sendMagicEffect(CONST_ME_FIREWORK_YELLOW)
 	end
 	return msg .. " " .. M.describe(player)
@@ -74,7 +74,7 @@ function M.onTimeout(playerId, challengeId)
 	end
 	s.challenge.timeoutEvent = nil
 	if player then
-		M.endSession(player, "timeout", "Voce demorou demais e parou de minerar.")
+		M.endSession(player, "timeout", "You took too long and stopped mining.")
 	else
 		closeSession(playerId, s)
 	end
@@ -88,7 +88,7 @@ function M.sendChallenge(playerId)
 	end
 	local vein = M.getVeinAt(s.veinPos)
 	if not vein or not isAdjacent(player, s.veinPos) then
-		M.endSession(player, "far", "Voce se afastou do veio.")
+		M.endSession(player, "far", "You moved away from the vein.")
 		return
 	end
 
@@ -135,16 +135,16 @@ function M.startMining(player, vein)
 	local playerId = player:getId()
 
 	if M.sessions[playerId] then
-		player:sendCancelMessage("Voce ja esta minerando.")
+		player:sendCancelMessage("You are already mining.")
 		return true
 	end
 	if not isAdjacent(player, pos) then
-		player:sendCancelMessage("Chegue mais perto do veio.")
+		player:sendCancelMessage("Get closer to the vein.")
 		return true
 	end
 	local key = M.posKey(pos)
 	if M.veinLocks[key] and M.veinLocks[key] ~= playerId and Player(M.veinLocks[key]) then
-		player:sendCancelMessage("Outra pessoa ja esta minerando esse veio.")
+		player:sendCancelMessage("Someone else is already mining this vein.")
 		return true
 	end
 
@@ -154,7 +154,7 @@ function M.startMining(player, vein)
 	end
 
 	if not player:isUsingOtClient() then
-		player:sendCancelMessage("A mineracao precisa do cliente do Apteris.")
+		player:sendCancelMessage("Mining requires the Apteris client.")
 		return true
 	end
 
@@ -203,7 +203,7 @@ function M.onClientHit(player, challengeId, elapsedText)
 
 	local vein = M.getVeinAt(s.veinPos)
 	if not vein or not isAdjacent(player, s.veinPos) then
-		M.endSession(player, "far", "Voce se afastou do veio.")
+		M.endSession(player, "far", "You moved away from the vein.")
 		return
 	end
 
@@ -211,7 +211,7 @@ function M.onClientHit(player, challengeId, elapsedText)
 		s.missesInRow = s.missesInRow + 1
 		s.allPerfect = false
 		if M.wearPick(player) then
-			M.endSession(player, "broken", "Sua picareta quebrou.")
+			M.endSession(player, "broken", "Your pick broke.")
 			return
 		end
 	else
@@ -229,7 +229,7 @@ function M.onClientHit(player, challengeId, elapsedText)
 		local msg = reward(player, vein, allPerfect)
 		M.endSession(player, "success", msg)
 	elseif s.missesInRow >= c.maxMissesInRow then
-		M.endSession(player, "fail", "Voce errou demais e o veio resistiu. Tente de novo.")
+		M.endSession(player, "fail", "Too many misses, the vein held. Try again.")
 	else
 		addEvent(M.sendChallenge, 600, playerId)
 	end
@@ -238,7 +238,7 @@ end
 function M.onClientCancel(player, challengeId)
 	local s = M.sessions[player:getId()]
 	if s then
-		M.endSession(player, "cancel", "Voce parou de minerar.")
+		M.endSession(player, "cancel", "You stopped mining.")
 	end
 end
 
@@ -255,7 +255,7 @@ local function apterisOnUsePick(player, item, fromPosition, target, toPosition, 
 	end
 	local depleted = M.isDepletedVein(target) and target or (toPosition and M.getDepletedVeinAt(toPosition))
 	if depleted then
-		player:sendCancelMessage("Esse veio esta esgotado. Ele volta em alguns minutos.")
+		player:sendCancelMessage("This vein is depleted. It will come back in a few minutes.")
 		return true
 	end
 	return M.originalOnUsePick(player, item, fromPosition, target, toPosition, isHotkey)

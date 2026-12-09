@@ -30,7 +30,7 @@ function opcodeEvent.onExtendedOpcode(player, opcode, buffer)
 			M.pingSentAt[player:getId()] = nil
 		end
 		logger.info("[Apteris] Mineracao: pong de {} ({}), ida e volta {} ms", player:getName(), parts[2] or "", rtt)
-		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("Opcode OK: o cliente respondeu '%s' em %d ms.", parts[2] or "", rtt))
+		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("Opcode OK: the client answered '%s' in %d ms.", parts[2] or "", rtt))
 	end
 end
 
