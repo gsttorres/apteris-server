@@ -1,7 +1,7 @@
 -- Apteris: mineração — comandos de teste
---   /mineveio            (GM) cria um veio no quadrado à sua frente
---   /minerar             mostra seu nível e exp de mineração
---   /minerar <nivel>     (GM) define seu nível de mineração (teste)
+--   /minevein (/mineveio) (GM) cria um veio no quadrado à sua frente
+--   /mining (/minerar)    mostra seu nível e exp de mineração
+--   /mining <nivel>       (GM) define seu nível de mineração (teste)
 --   /minetest            (GM) testa o canal com o cliente (ida e volta)
 
 ApterisMining = ApterisMining or {}
