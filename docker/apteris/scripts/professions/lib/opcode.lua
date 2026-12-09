@@ -2,8 +2,8 @@
 -- Fields are separated by "|". <prof> is the profession id ("mining").
 --
 -- Server -> client:
---   start|<prof>|id|speed|center|width|perfectWidth|hit|hitsNeeded|misses|maxMisses|timeoutMs|barSize
---   result|<prof>|miss/hit/perfect|hits|hitsNeeded|misses|maxMisses|pointer
+--   start|<prof>|id|speed|center|width|perfectWidth|round|rounds|timeoutMs|barSize|chance|results so far (ore,stone,miss)
+--   round|<prof>|round|miss/hit/perfect|ore/stone/miss|pointer
 --   end|<prof>|reason|message
 --   prof|<prof>|name|level|maxLevel|exp|expToNext|iconItemId     one per profession
 --   open        opens the professions panel

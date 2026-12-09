@@ -110,33 +110,71 @@ end
 function P.depleteNode(item, res)
 	local pos = item:getPosition()
 	P.depleted[P.posKey(pos)] = item:getId()
+	P.progress[P.posKey(pos)] = nil
 	item:transform(res.depletedId)
 	item:setActionId(res.actionId)
 	pos:sendMagicEffect(CONST_ME_BLOCKHIT)
 	addEvent(P.respawnNode, res.respawnSeconds * 1000, pos.x, pos.y, pos.z, res.actionId)
 end
 
--- Rolls the drops, gives the experience, depletes the node.
-local function harvest(player, item, res, allPerfect)
+-- Chance in % that a good strike finds something: starts at P.chanceBase and never
+-- goes above P.chanceMax, whatever the bonuses add up to.
+P.chanceBase = 30
+P.chanceMax = 60
+
+-- HOOK for the bonuses to come (level, tools, attributes, tier). Returns % points
+-- added to the base, e.g. 5 for 30% -> 35%.
+function P.getOreChanceBonus(player, prof, res)
+	return 0
+end
+
+function P.getOreChance(player, prof, res)
+	local chance = (prof.chanceBase or P.chanceBase) + P.getOreChanceBonus(player, prof, res)
+	return math.max(0, math.min(P.chanceMax, chance))
+end
+
+-- All rounds are done: gives the drops of each "ore" strike and the experience
+-- (in proportion to the strikes that hit), then depletes the node.
+local function harvest(player, item, res, results, allPerfect)
 	local prof = res.prof
-	local exp = res.exp
-	if allPerfect then
-		exp = math.floor(exp * (1 + (prof.perfectBonus or 0)) + 0.5)
-	end
 	P.depleteNode(item, res)
 
-	local got = {}
-	for _, drop in ipairs(res.drops) do
-		if math.random() * 100 < (drop.chance or 100) then
-			local min = drop.min or 1
-			local count = math.random(min, drop.max or min)
-			player:addItem(drop.itemId, count)
-			table.insert(got, string.format("%dx %s", count, ItemType(drop.itemId):getName()))
+	local found, hits = 0, 0
+	local order, counts = {}, {}
+	for _, result in ipairs(results) do
+		if result ~= "miss" then
+			hits = hits + 1
+		end
+		if result == "ore" then
+			found = found + 1
+			for _, drop in ipairs(res.drops) do
+				if math.random() * 100 < (drop.chance or 100) then
+					local min = drop.min or 1
+					if not counts[drop.itemId] then
+						counts[drop.itemId] = 0
+						table.insert(order, drop.itemId)
+					end
+					counts[drop.itemId] = counts[drop.itemId] + math.random(min, drop.max or min)
+				end
+			end
 		end
 	end
-	P.addExp(player, prof, exp)
+	local got = {}
+	for _, itemId in ipairs(order) do
+		player:addItem(itemId, counts[itemId])
+		table.insert(got, string.format("%dx %s", counts[itemId], ItemType(itemId):getName()))
+	end
 
-	local loot = #got > 0 and string.format(prof.messages.success, table.concat(got, ", ")) or prof.messages.empty
+	local exp = res.exp * hits / #results
+	if allPerfect then
+		exp = exp * (1 + (prof.perfectBonus or 0))
+	end
+	exp = math.floor(exp + 0.5)
+	if exp > 0 then
+		P.addExp(player, prof, exp)
+	end
+
+	local loot = #got > 0 and string.format(prof.messages.success, found, #results, table.concat(got, ", ")) or prof.messages.empty
 	return string.format("%s +%d %s exp%s. %s", loot, exp, prof.name:lower(), allPerfect and " (perfect bonus)" or "", P.describe(player, prof))
 end
 
@@ -169,8 +207,14 @@ function P.useNode(player, prof, target, pos)
 		isValid = function()
 			return current() ~= nil
 		end,
-		onSuccess = function(who, allPerfect)
-			return harvest(who, current(), res, allPerfect)
+		chance = function(who)
+			return P.getOreChance(who, prof, res)
+		end,
+		roll = function(who)
+			return math.random() * 100 < P.getOreChance(who, prof, res)
+		end,
+		onFinish = function(who, results, allPerfect)
+			return harvest(who, current(), res, results, allPerfect)
 		end,
 	})
 end

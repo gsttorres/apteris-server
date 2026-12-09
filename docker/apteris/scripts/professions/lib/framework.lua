@@ -18,6 +18,7 @@ P.targetLocks = P.targetLocks or {} -- [posKey] = playerId working that spot
 P.depleted = P.depleted or {} -- [posKey] = original item id of a depleted node
 P.reactionStats = P.reactionStats or {}
 P.challengeCounter = P.challengeCounter or 0
+P.progress = P.progress or {} -- [posKey][guid] = rounds already played on that node
 P.lastList = P.lastList or {}
 P.pingSentAt = P.pingSentAt or {}
 

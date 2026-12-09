@@ -15,8 +15,8 @@ Hoje só existe a mineração. Pesca e coleta vão usar a mesma base.
 | `nodeId` | aparência do veio criado por `/minevein` |
 | `depletedId` | aparência do veio esgotado (diferente da do veio cheio) |
 | `respawnSeconds` | segundos até o veio voltar |
-| `exp` | experiência por extração (+50% se tudo for perfeito) |
-| `drops` | o que cai: `itemId`, `chance` em %, `min`, `max` e `sellPrice` |
+| `exp` | experiência do veio inteiro (+50% se as 3 batidas forem perfeitas) |
+| `drops` | o que cai a cada batida que acha minério: `itemId`, `chance` em %, `min`, `max` e `sellPrice` |
 
 Cada linha de `drops` é sorteada separadamente. Com `sellPrice`, o NPC Uzgod
 (Kazordoon) compra o item por esse valor. Sem ele, o Uzgod não compra.
@@ -24,6 +24,17 @@ Cada linha de `drops` é sorteada separadamente. Com `sellPrice`, o NPC Uzgod
 3. Em `~/apteris/docker`, reinicie: `docker compose restart server`.
    O log deve mostrar `[Apteris] Mining: resource '<key>' on action id <número>`.
    Se algo estiver errado, o minério é ignorado e o log diz o motivo.
+
+## Como funciona a extração
+
+- Cada veio leva **3 batidas** (`rounds`, em `lib/minigame.lua`), cada uma mais rápida e com alvo menor.
+- Batida certa tem **30%** de chance de achar minério; batida errada não acha nada. Um veio dá de 0 a 3 minérios.
+- A chance nunca passa de **60%** (`P.chanceBase` e `P.chanceMax`, em `lib/nodes.lua`). Os bônus futuros entram
+  em `P.getOreChanceBonus(player, prof, res)`, que hoje devolve 0.
+- A experiência, os minérios e o esgotamento só vêm depois da 3ª batida. A experiência é proporcional
+  às batidas certas (ferro: 3, 7 ou 10; 15 com todas perfeitas; nenhuma certa = 0).
+- Quem para no meio (cancela, anda ou demora) não ganha nada, e o veio continua cheio. Ao voltar,
+  continua da mesma batida, para ninguém cancelar e tentar a sorte de novo.
 
 ## Colocar o veio no mapa (RME)
 

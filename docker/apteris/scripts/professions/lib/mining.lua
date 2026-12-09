@@ -15,19 +15,18 @@ local mining = P.register({
 	expToNext = function(level)
 		return math.floor(50 * (level ^ 1.5) + 0.5)
 	end,
-	perfectBonus = 0.5, -- +50% exp when every hit is perfect
+	perfectBonus = 0.5, -- +50% exp when every strike is perfect
 	minigame = {}, -- only the values that differ from P.minigameDefaults
 	messages = {
 		busy = "You are already mining.",
 		tooFar = "Get closer to the vein.",
 		locked = "Someone else is already mining this vein.",
-		timeout = "You took too long and stopped mining.",
+		timeout = "You took too long and stopped mining. The vein keeps your progress.",
 		far = "You moved away from the vein.",
-		fail = "Too many misses, the vein held. Try again.",
-		cancel = "You stopped mining.",
+		cancel = "You stopped mining. The vein keeps your progress.",
 		depleted = "This vein is depleted. It will come back in a few minutes.",
-		success = "You extracted %s!",
-		empty = "The vein crumbled and left nothing useful.",
+		success = "%d of %d strikes found ore: %s.",
+		empty = "The vein crumbled and left nothing useful.", -- no strike found ore
 	},
 	-- Each miss wears the pick. Returns a message when the pick broke.
 	onMiss = function(player)

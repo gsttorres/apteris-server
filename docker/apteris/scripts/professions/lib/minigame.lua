@@ -8,23 +8,29 @@
 --   prof                           profession table
 --   pos                            spot being worked (the player stays next to it)
 --   isValid()                      is the spot still there? checked on every answer
---   onSuccess(player, allPerfect)  gives the reward, returns the message
+--   roll(player)                   did a good strike find something? true/false
+--   chance(player)                 that chance in %, only to show on the client
+--   onFinish(player, results, allPerfect)  gives the reward, returns the message
+--
+-- A node takes c.rounds strikes. Each result is "ore", "stone" (good strike, nothing
+-- found) or "miss". Only the last one gives the reward and depletes the node. Who
+-- stops before that gets nothing and continues later from the same round, so
+-- stopping never gives a new roll.
 
 local P = ApterisProfessions
 
 P.minigameDefaults = {
 	enabled = true, -- false = reward at once, without the minigame (testing)
 	barSize = 1000,
-	hitsNeeded = 3,
-	maxMissesInRow = 3,
+	rounds = 3, -- strikes per node
 	challengeTimeoutMs = 8000, -- expires if nobody answers
-	nextChallengeMs = 600,
+	nextChallengeMs = 1100, -- time to watch the result of the strike
 	pingSlackMs = 400, -- allowance for latency
 	futureSlackMs = 60, -- the client cannot have seen more time than went by
 	speedMin = 650, -- units per second
-	speedMax = 950,
-	speedPerHit = 120, -- faster after each hit
-	zoneWidths = { 240, 190, 150 }, -- target width for each hit
+	speedMax = 900,
+	speedPerRound = 160, -- faster each round
+	zoneWidths = { 220, 165, 120 }, -- target width for each round
 	perfectFraction = 0.3, -- middle part of the target that counts as "perfect"
 	widthPerLevel = 0.6, -- a little wider for each profession level
 
@@ -108,12 +114,12 @@ end
 function P.logReaction(player, prof, challenge, elapsedMs, serverElapsedMs, result, offsetMs)
 	local c = cfg(prof)
 	local line = string.format(
-		"%s player=%s guid=%d cid=%s hit=%d result=%s elapsed=%d server=%d offset=%.1f speed=%d center=%d width=%d",
+		"%s player=%s guid=%d cid=%s round=%d result=%s elapsed=%d server=%d offset=%.1f speed=%d center=%d width=%d",
 		os.date("%Y-%m-%d %H:%M:%S"),
 		player:getName(),
 		player:getGuid(),
 		challenge.id,
-		challenge.hitIndex,
+		challenge.round,
 		result,
 		elapsedMs,
 		serverElapsedMs,
@@ -205,8 +211,8 @@ function P.sendChallenge(playerId, session)
 	end
 
 	local c = cfg(s.prof)
-	local hitIndex = s.hits + 1
-	local width = (c.zoneWidths[hitIndex] or c.zoneWidths[#c.zoneWidths]) + c.widthPerLevel * (P.getLevel(player, s.prof) - 1)
+	local round = #s.progress.results + 1
+	local width = (c.zoneWidths[round] or c.zoneWidths[#c.zoneWidths]) + c.widthPerLevel * (P.getLevel(player, s.prof) - 1)
 	width = math.floor(math.min(width, c.barSize * 0.6))
 	local minCenter = math.floor(width / 2) + 150 -- the pointer always travels a little before the target
 	local maxCenter = c.barSize - math.ceil(width / 2)
@@ -214,8 +220,8 @@ function P.sendChallenge(playerId, session)
 	P.challengeCounter = P.challengeCounter + 1
 	local challenge = {
 		id = string.format("%d%04d", P.challengeCounter, math.random(0, 9999)),
-		hitIndex = hitIndex,
-		speed = math.random(c.speedMin, c.speedMax) + c.speedPerHit * (hitIndex - 1),
+		round = round,
+		speed = math.random(c.speedMin, c.speedMax) + c.speedPerRound * (round - 1),
 		width = width,
 		center = math.random(minCenter, maxCenter),
 		sentAt = systemTime(),
@@ -232,12 +238,12 @@ function P.sendChallenge(playerId, session)
 		challenge.center,
 		challenge.width,
 		math.floor(challenge.width * c.perfectFraction),
-		hitIndex,
-		c.hitsNeeded,
-		s.missesInRow,
-		c.maxMissesInRow,
+		round,
+		c.rounds,
 		c.challengeTimeoutMs,
-		c.barSize
+		c.barSize,
+		s.chance(player),
+		table.concat(s.progress.results, ",")
 	)
 end
 
@@ -260,7 +266,11 @@ function P.startMinigame(player, task)
 	end
 
 	if not cfg(prof).enabled then
-		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, task.onSuccess(player, false))
+		local results = {}
+		for i = 1, cfg(prof).rounds do
+			results[i] = task.roll(player) and "ore" or "stone"
+		end
+		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, task.onFinish(player, results, false))
 		return true
 	end
 
@@ -269,15 +279,19 @@ function P.startMinigame(player, task)
 		return true
 	end
 
+	P.progress[key] = P.progress[key] or {}
+	local guid = player:getGuid()
+	P.progress[key][guid] = P.progress[key][guid] or { results = {}, perfects = 0 }
+
 	local session = {
 		prof = prof,
 		pos = Position(task.pos.x, task.pos.y, task.pos.z),
 		key = key,
 		isValid = task.isValid,
-		onSuccess = task.onSuccess,
-		hits = 0,
-		missesInRow = 0,
-		allPerfect = true,
+		roll = task.roll,
+		chance = task.chance,
+		onFinish = task.onFinish,
+		progress = P.progress[key][guid],
 	}
 	P.sessions[playerId] = session
 	P.targetLocks[key] = playerId
@@ -321,28 +335,30 @@ function P.onClientHit(player, profId, challengeId, elapsedText)
 		return
 	end
 
+	local results = s.progress.results
+	local outcome, broken = "miss", nil
 	if result == "miss" then
-		s.missesInRow = s.missesInRow + 1
-		s.allPerfect = false
-		local stop = prof.onMiss and prof.onMiss(player)
-		if stop then
-			P.endSession(player, "broken", stop)
-			return
-		end
+		broken = prof.onMiss and prof.onMiss(player)
+		s.pos:sendMagicEffect(CONST_ME_POFF)
 	else
-		s.hits = s.hits + 1
-		s.missesInRow = 0
-		if result ~= "perfect" then
-			s.allPerfect = false
+		outcome = s.roll(player) and "ore" or "stone"
+		if result == "perfect" then
+			s.progress.perfects = s.progress.perfects + 1
 		end
+		s.pos:sendMagicEffect(outcome == "ore" and CONST_ME_HITAREA or CONST_ME_BLOCKHIT)
 	end
+	table.insert(results, outcome)
 
-	P.send(player, "result", prof.id, result, s.hits, c.hitsNeeded, s.missesInRow, c.maxMissesInRow, math.floor(pointer))
+	P.send(player, "round", prof.id, #results, result, outcome, math.floor(pointer))
 
-	if s.hits >= c.hitsNeeded then
-		P.endSession(player, "success", s.onSuccess(player, s.allPerfect))
-	elseif s.missesInRow >= c.maxMissesInRow then
-		P.endSession(player, "fail", prof.messages.fail)
+	if #results >= c.rounds then
+		local message = s.onFinish(player, results, s.progress.perfects >= c.rounds)
+		P.endSession(player, "success", message)
+		if broken then
+			player:sendTextMessage(MESSAGE_FAILURE, broken)
+		end
+	elseif broken then
+		P.endSession(player, "broken", broken)
 	else
 		addEvent(P.sendChallenge, c.nextChallengeMs, playerId, s)
 	end

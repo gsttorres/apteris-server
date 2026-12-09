@@ -11,6 +11,7 @@ return {
 		respawnSeconds = 5 * 60,
 		exp = 10,
 		drops = {
+			-- rolled for each strike that finds ore (30% to 60%, see P.getOreChance in nodes.lua)
 			-- chance in %; sellPrice = gold paid by Uzgod (without it, Uzgod does not buy)
 			{ itemId = 5880, chance = 100, min = 1, max = 1, sellPrice = 100 }, -- iron ore
 		},
