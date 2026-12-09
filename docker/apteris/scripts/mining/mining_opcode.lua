@@ -29,7 +29,7 @@ function opcodeEvent.onExtendedOpcode(player, opcode, buffer)
 		if M.pingSentAt then
 			M.pingSentAt[player:getId()] = nil
 		end
-		logger.info("[Apteris] Mineracao: pong de {} ({}), ida e volta {} ms", player:getName(), parts[2] or "", rtt)
+		logger.info("[Apteris] Mining: pong from {} ({}), round trip {} ms", player:getName(), parts[2] or "", rtt)
 		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("Opcode OK: the client answered '%s' in %d ms.", parts[2] or "", rtt))
 	end
 end
@@ -55,4 +55,4 @@ end
 
 logoutEvent:register()
 
-logger.info("[Apteris] Mineracao: eventos de opcode registrados")
+logger.info("[Apteris] Mining: opcode events registered")

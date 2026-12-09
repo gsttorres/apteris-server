@@ -70,4 +70,4 @@ function M.depleteVein(item)
 	addEvent(respawn, cfg().respawnSeconds * 1000, Position(pos.x, pos.y, pos.z))
 end
 
-logger.info("[Apteris] Mineracao: veios carregados")
+logger.info("[Apteris] Mining: veins loaded")

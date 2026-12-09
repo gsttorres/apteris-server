@@ -48,4 +48,4 @@ ApterisMining.config = {
 	alertMaxOffsetStdMs = 6, -- desvio padrão do erro (ms) abaixo disso = uniforme demais
 }
 
-logger.info("[Apteris] Mineracao: config carregada (opcode {})", ApterisMining.config.opcode)
+logger.info("[Apteris] Mining: config loaded (opcode {})", ApterisMining.config.opcode)

@@ -108,7 +108,7 @@ end
 local function appendLine(file, line)
 	local f = io.open(file, "a")
 	if not f then
-		logger.warn("[Apteris] Mineracao: nao consegui abrir {}", file)
+		logger.warn("[Apteris] Mining: could not open {}", file)
 		return
 	end
 	f:write(line, "\n")
@@ -133,9 +133,9 @@ local function stddev(list)
 end
 
 function M.alert(player, reason)
-	local line = string.format("%s ALERTA player=%s guid=%d %s", os.date("%Y-%m-%d %H:%M:%S"), player:getName(), player:getGuid(), reason)
+	local line = string.format("%s ALERT player=%s guid=%d %s", os.date("%Y-%m-%d %H:%M:%S"), player:getName(), player:getGuid(), reason)
 	appendLine(cfg().alertLogFile, line)
-	logger.warn("[Apteris] Mineracao: {}", line)
+	logger.warn("[Apteris] Mining: {}", line)
 end
 
 -- Registra o tempo de reação de cada resposta e procura padrões estranhos.
@@ -163,7 +163,7 @@ function M.logReaction(player, challenge, elapsedMs, serverElapsedMs, result, of
 	M.reactionStats[guid] = stats
 
 	if elapsedMs < cfg().alertMinElapsedMs then
-		M.alert(player, string.format("resposta rapida demais: %d ms (cid=%s)", elapsedMs, challenge.id))
+		M.alert(player, string.format("answer too fast: %d ms (cid=%s)", elapsedMs, challenge.id))
 	end
 
 	if result ~= "miss" then
@@ -174,7 +174,7 @@ function M.logReaction(player, challenge, elapsedMs, serverElapsedMs, result, of
 		if #stats.offsets >= cfg().alertWindow then
 			local sd = stddev(stats.offsets)
 			if sd < cfg().alertMaxOffsetStdMs then
-				M.alert(player, string.format("acertos uniformes demais: desvio %.1f ms nos ultimos %d acertos", sd, #stats.offsets))
+				M.alert(player, string.format("hits too uniform: deviation %.1f ms over the last %d hits", sd, #stats.offsets))
 				stats.offsets = {}
 			end
 		end
@@ -198,4 +198,4 @@ function M.wearPick(player)
 	return false
 end
 
-logger.info("[Apteris] Mineracao: biblioteca carregada")
+logger.info("[Apteris] Mining: library loaded")

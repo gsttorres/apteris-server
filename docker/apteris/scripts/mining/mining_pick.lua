@@ -192,7 +192,7 @@ function M.onClientHit(player, challengeId, elapsedText)
 
 	if not elapsed or elapsed ~= elapsed or elapsed < 0 or elapsed > serverElapsed + c.futureSlackMs or elapsed < serverElapsed - c.pingSlackMs - c.futureSlackMs then
 		-- tempo impossível: conta como erro e anota
-		M.alert(player, string.format("tempo inconsistente: cliente=%s servidor=%d (cid=%s)", tostring(elapsedText), serverElapsed, challenge.id))
+		M.alert(player, string.format("inconsistent timing: client=%s server=%d (cid=%s)", tostring(elapsedText), serverElapsed, challenge.id))
 		result, offsetMs, pointer = "miss", -1, -1
 		elapsed = tonumber(elapsed) or -1
 	else
@@ -268,7 +268,7 @@ end
 if M.originalOnUsePick then
 	M.pickWrapper = apterisOnUsePick
 	onUsePick = apterisOnUsePick
-	logger.info("[Apteris] Mineracao: picareta ligada aos veios")
+	logger.info("[Apteris] Mining: pick bound to the veins")
 else
-	logger.error("[Apteris] Mineracao: onUsePick nao existe, picareta NAO ligada")
+	logger.error("[Apteris] Mining: onUsePick does not exist, pick NOT bound")
 end
