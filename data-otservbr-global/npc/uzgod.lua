@@ -204,6 +204,10 @@ npcConfig.shop = {
 	{ itemName = "two handed sword", clientId = 3265, buy = 950 },
 	{ itemName = "war hammer", clientId = 3279, buy = 10000 },
 }
+-- Apteris: buys the ores, see docker/apteris/scripts/professions/lib/mining_ores.lua
+if ApterisProfessions then
+	ApterisProfessions.addToShop(npcConfig.shop, "mining")
+end
 -- On buy npc shop message
 npcType.onBuyItem = function(npc, player, itemId, subType, amount, ignore, inBackpacks, totalCost)
 	npc:sellItem(player, itemId, amount, subType, 0, ignore, inBackpacks)
